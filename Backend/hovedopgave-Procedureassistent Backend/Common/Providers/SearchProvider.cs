@@ -34,7 +34,7 @@ internal class SearchProvider
         var options = new SearchOptions
         {
             Size = MaxResults,
-            Select = { "title", "chunk" },
+            Select = { "title", "chunk", "url" },
             VectorSearch = new VectorSearchOptions
             {
                 Queries =
@@ -56,7 +56,7 @@ internal class SearchProvider
             chunks.Add(new ProcedureDocument
             {
                 Name = result.Document["title"]?.ToString() ?? string.Empty,
-                Url = string.Empty,
+                Url =  result.Document["url"]?.ToString() ?? string.Empty,
                 Text = result.Document["chunk"]?.ToString() ?? string.Empty
             });
         }

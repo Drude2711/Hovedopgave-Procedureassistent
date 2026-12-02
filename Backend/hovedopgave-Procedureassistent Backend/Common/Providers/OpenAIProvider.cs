@@ -9,7 +9,7 @@ namespace Common.Providers;
 
 internal class OpenAIProvider
 {
-    // Oprettes én gang og genbruges på tværs af kald
+    // Oprettes en gang og genbruges på tværs af kald
     private static ChatClient? _chatClient;
 
     private static ChatClient GetChatClient()

@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Net.Http.Headers;
 using System.Text.Json;
 using Azure.Core;
@@ -12,6 +13,7 @@ internal class GraphProvider
     private static readonly HttpClient _http = new() { BaseAddress = new Uri("https://graph.microsoft.com/v1.0/") };
     private static readonly HttpClient _download = new();
     private static string? _siteId;
+    private static readonly ConcurrentDictionary<string, string?> _webUrls = new(StringComparer.OrdinalIgnoreCase);
 
     internal async Task<ProcedureDocument> GetDocumentAsync(string fileName)
     {
@@ -34,6 +36,25 @@ internal class GraphProvider
             Url = webUrl,
             Text = WordTextExtractor.Extract(memory)
         };
+    }
+
+    internal async Task<string?> GetWebUrlAsync(string fileName)
+    {
+        if (_webUrls.TryGetValue(fileName, out string? cached))
+        {
+            return cached;
+        }
+
+        string siteId = await GetSiteIdAsync();
+        string path = $"{AppSettings.SharePointFolder}/{fileName}";
+
+        using JsonDocument item = await GetJsonAsync(
+            $"sites/{siteId}/drive/root:/{Uri.EscapeDataString(path).Replace("%2F", "/")}?$select=sharepointIds");
+
+        string documentId = item.RootElement.GetProperty("sharepointIds").GetProperty("listItemUniqueId").GetString()!;
+        string? webUrl = $"https://{AppSettings.SharePointHostname}{AppSettings.SharePointSitePath}/_layouts/15/Doc.aspx?sourcedoc={{{documentId}}}&action=view";
+        _webUrls[fileName] = webUrl;
+        return webUrl;
     }
 
     private static async Task<byte[]> DownloadWithRetryAsync(string url)

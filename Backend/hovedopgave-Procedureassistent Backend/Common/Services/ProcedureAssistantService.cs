@@ -13,12 +13,14 @@ internal class ProcedureAssistantService
     private readonly ILogger _logger;
     private readonly OpenAIProvider _openAIProvider;
     private readonly SearchProvider _searchProvider;
+    private readonly GraphProvider _graphProvider;
 
     public ProcedureAssistantService(ILogger logger)
     {
         _logger = logger;
         _openAIProvider = new OpenAIProvider();
         _searchProvider = new SearchProvider();
+        _graphProvider = new GraphProvider();
     }
 
     internal async Task<AskResponse> AskAsync(string question, List<ChatTurn>? history)
@@ -65,15 +67,29 @@ internal class ProcedureAssistantService
         (string answer, List<string> usedNames) = SplitSources(reply);
 
         bool notFound = answer.StartsWith("Det ved jeg ikke");
-
         List<Source> sources = notFound
             ? new List<Source>()
             : chunks
-                .Select(c => c.Name)
-                .Distinct(StringComparer.OrdinalIgnoreCase)
-                .Where(name => usedNames.Contains(name, StringComparer.OrdinalIgnoreCase))
-                .Select(name => new Source { Title = name })
+                .GroupBy(c => c.Name, StringComparer.OrdinalIgnoreCase)
+                .Where(group => usedNames.Contains(group.Key, StringComparer.OrdinalIgnoreCase))
+                .Select(group => new Source
+                {
+                    Title = group.Key,
+                    Url = group.Select(c => c.Url).FirstOrDefault(url => !string.IsNullOrEmpty(url))
+                })
                 .ToList();
+
+        foreach (Source source in sources)
+        {
+            try
+            {
+                source.Url = await _graphProvider.GetWebUrlAsync(source.Title);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Kunne ikke finde link til {Title}", source.Title);
+            }
+        }
 
         return new AskResponse { Answer = answer, Sources = sources };
     }

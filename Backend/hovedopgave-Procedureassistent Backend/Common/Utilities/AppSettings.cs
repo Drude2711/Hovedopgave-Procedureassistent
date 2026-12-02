@@ -12,6 +12,7 @@ public static class AppSettings {
 
     public static string SharePointHostname => Get("SHAREPOINT_HOSTNAME");
     public static string SharePointSitePath => Get("SHAREPOINT_SITE_PATH");
+    public static string SharePointFolder => Get("SHAREPOINT_FOLDER");
     public static string TestDocument => Get("TEST_DOCUMENT");
     public static string KeyVaultUri => Get("KEY_VAULT_URI");
     public static string StorageContainer => Get("STORAGE_CONTAINER");
