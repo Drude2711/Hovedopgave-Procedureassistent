@@ -57,6 +57,19 @@ internal class GraphProvider
         return webUrl;
     }
 
+    internal async Task<bool> UserHasAccessAsync(string fileName, string userGraphToken)
+    {
+        string siteId = await GetSiteIdAsync();
+        string path = $"{AppSettings.SharePointFolder}/{fileName}";
+
+        using var request = new HttpRequestMessage(HttpMethod.Get,
+            $"sites/{siteId}/drive/root:/{Uri.EscapeDataString(path).Replace("%2F", "/")}?$select=id");
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", userGraphToken);
+
+        using HttpResponseMessage response = await _http.SendAsync(request);
+        return response.IsSuccessStatusCode;
+    }
+
     private static async Task<byte[]> DownloadWithRetryAsync(string url)
     {
         for (int attempt = 1; ; attempt++)

@@ -19,8 +19,8 @@ public class CommonServices
         _procedureAssistantService = new ProcedureAssistantService(_logger);
     }
 
-    public async Task<AskResponse> AskAsync(string question, List<ChatTurn>? history = null)
+    public async Task<AskResponse> AskAsync(string question, List<ChatTurn>? history = null, string? userToken = null, string? viewAs = null)
     {
-        return await _procedureAssistantService.AskAsync(question, history);
+        return await _procedureAssistantService.AskAsync(question, history, userToken, viewAs);
     }
 }

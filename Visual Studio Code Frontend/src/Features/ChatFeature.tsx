@@ -13,6 +13,7 @@ export const ChatFeature: React.FunctionComponent<IChatFeatureProps> = (props: I
   const [messages, setMessages] = React.useState<IChatMessage[]>([]);
   const [loading, setLoading] = React.useState<boolean>(false);
   const [input, setInput] = React.useState<string>("");
+  const [viewAs, setViewAs] = React.useState<string>("admin");
 
   const globalContext = React.useContext(GlobalContext);
 
@@ -30,7 +31,7 @@ export const ChatFeature: React.FunctionComponent<IChatFeatureProps> = (props: I
     setLoading(true);
 
     try {
-      const response = await globalContext.apiProvider.ask(question, history);
+      const response = await globalContext.apiProvider.ask(question, history, viewAs);
       setMessages((prev) => [...prev, {
         id: newId(),
         role: "assistant",
@@ -62,6 +63,19 @@ export const ChatFeature: React.FunctionComponent<IChatFeatureProps> = (props: I
   return (
     <section>
       <h2>{props.title}</h2>
+
+      {/* Demo-tilstand: skift mellem admin og medarbejder. Samtalen nulstilles, så tidligere svar ikke følger med */}
+      <label>
+        Se som:{" "}
+        <select
+          value={viewAs}
+          onChange={(e) => { setViewAs(e.target.value); setMessages([]); }}
+          disabled={loading}
+        >
+          <option value="admin">Admin</option>
+          <option value="medarbejder">Medarbejder</option>
+        </select>
+      </label>
 
       {/* Beskederne */}
       <div>

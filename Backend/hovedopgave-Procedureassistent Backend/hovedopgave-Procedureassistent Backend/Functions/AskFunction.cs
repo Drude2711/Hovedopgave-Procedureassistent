@@ -23,6 +23,7 @@ public class AskFunction {
         [HttpTrigger(AuthorizationLevel.Function, "post", Route = "ask")] HttpRequest req)
     {
         string userName = "anonym";
+        string? userToken = null;
         if (AppSettings.AuthEnabled)
         {
             ClaimsIdentity? identity = await TokenValidator.ValidateAsync(req.Headers.Authorization.ToString());
@@ -32,6 +33,7 @@ public class AskFunction {
                 return new UnauthorizedResult();
             }
             userName = identity.FindFirst("name")?.Value ?? "ukendt";
+            userToken = req.Headers.Authorization.ToString()["Bearer ".Length..];
         }
 
         AskRequest? request;
@@ -55,7 +57,7 @@ public class AskFunction {
         try
         {
             var common = new CommonServices(_logger);
-            AskResponse response = await common.AskAsync(request.Question, request.History);
+            AskResponse response = await common.AskAsync(request.Question, request.History, userToken, request.ViewAs);
             return new OkObjectResult(response);
         }
         catch (Exception ex)

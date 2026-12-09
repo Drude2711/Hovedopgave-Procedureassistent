@@ -22,12 +22,13 @@ export class ApiProvider {
     return !!this.apiUrl && !this.apiResource;
   }
 
-  public async ask(question: string, history: IChatTurn[] = []): Promise<IAskResponse> {
+  public async ask(question: string, history: IChatTurn[] = [], viewAs = "admin"): Promise<IAskResponse> {
     if (this.isMock) {
       return this.mockAnswer(question);
     }
 
-    const body: IAskRequest = { question, history };
+    // viewAs sendes med, så backend kan vise svaret som admin eller medarbejder (demo-tilstand)
+    const body: IAskRequest = { question, history, viewAs };
     const options = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body)

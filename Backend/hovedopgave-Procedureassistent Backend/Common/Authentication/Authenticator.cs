@@ -37,6 +37,15 @@ internal static class Authenticator
         return _graphCredential;
     }
 
+    internal static async Task<string> GetUserGraphTokenAsync(string userToken)
+    {
+        string clientSecret = await GetSecretAsync(AppSettings.ApiClientSecretName);
+        var credential = new OnBehalfOfCredential(AppSettings.TenantId, AppSettings.ApiClientId, clientSecret, userToken);
+        AccessToken token = await credential.GetTokenAsync(
+            new TokenRequestContext(new[] { "https://graph.microsoft.com/.default" }), CancellationToken.None);
+        return token.Token;
+    }
+
     internal static async Task<string> GetSecretAsync(string secretName)
     {
         _secretClient ??= new SecretClient(new Uri(AppSettings.KeyVaultUri), GetCredential());
