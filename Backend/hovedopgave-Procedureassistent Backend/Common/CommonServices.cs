@@ -23,4 +23,10 @@ public class CommonServices
     {
         return await _procedureAssistantService.AskAsync(question, history, userToken, viewAs);
     }
+
+    // Kopierer nye og ændrede procedurer fra SharePoint til Storage (bruges af SyncFunction og TestConsole)
+    public async Task SyncAsync()
+    {
+        await new SyncService(_logger).SyncAsync();
+    }
 }

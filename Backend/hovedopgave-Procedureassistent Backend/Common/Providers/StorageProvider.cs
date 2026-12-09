@@ -1,3 +1,4 @@
+using System.Globalization;
 using Azure.Storage.Blobs;
 using Azure.Storage.Blobs.Models;
 using Common.Authentication;
@@ -9,6 +10,10 @@ namespace Common.Providers;
 internal class StorageProvider
 {
     private static BlobContainerClient? _container;
+
+    // Metadata på hver fil, så synkroniseringen kan se, om den er ændret eller slettet
+    private const string ModifiedKey = "sharepointmodified";
+    private const string DeletedKey = "isdeleted";
 
     private static async Task<BlobContainerClient> GetContainerAsync()
     {
@@ -47,5 +52,53 @@ internal class StorageProvider
         }
 
         return documents;
+    }
+
+    // Lister filerne i containeren med deres metadata (bruges af synkroniseringen)
+    internal async Task<List<StoredFile>> ListFilesAsync()
+    {
+        BlobContainerClient container = await GetContainerAsync();
+        var files = new List<StoredFile>();
+
+        await foreach (BlobItem blob in container.GetBlobsAsync(BlobTraits.Metadata, BlobStates.None, null, CancellationToken.None))
+        {
+            blob.Metadata.TryGetValue(ModifiedKey, out string? modified);
+            blob.Metadata.TryGetValue(DeletedKey, out string? deleted);
+
+            DateTimeOffset? sharePointModified =
+                DateTimeOffset.TryParse(modified, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out DateTimeOffset parsed)
+                    ? parsed
+                    : null;
+
+            files.Add(new StoredFile(blob.Name, sharePointModified, deleted == "true"));
+        }
+
+        return files;
+    }
+
+    // Uploader en fil og overskriver den gamle version
+    internal async Task UploadAsync(string name, byte[] content, DateTimeOffset sharePointModified)
+    {
+        BlobContainerClient container = await GetContainerAsync();
+        var options = new BlobUploadOptions
+        {
+            Metadata = new Dictionary<string, string>
+            {
+                [ModifiedKey] = sharePointModified.ToString("o", CultureInfo.InvariantCulture),
+                [DeletedKey] = "false"
+            }
+        };
+
+        await container.GetBlobClient(name).UploadAsync(new BinaryData(content), options);
+    }
+
+    // Markerer en fil som slettet, så indexeren fjerner den fra søgeindekset
+    internal async Task MarkDeletedAsync(string name)
+    {
+        BlobClient blob = (await GetContainerAsync()).GetBlobClient(name);
+        BlobProperties properties = await blob.GetPropertiesAsync();
+
+        var metadata = new Dictionary<string, string>(properties.Metadata) { [DeletedKey] = "true" };
+        await blob.SetMetadataAsync(metadata);
     }
 }

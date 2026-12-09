@@ -20,7 +20,7 @@ internal static class Authenticator
 
         _credential = AppSettings.IsDevelopment
             ? new DefaultAzureCredential()
-            : new ManagedIdentityCredential();
+            : new ManagedIdentityCredential(ManagedIdentityId.SystemAssigned);
 
         return _credential;
     }

@@ -70,6 +70,45 @@ internal class GraphProvider
         return response.IsSuccessStatusCode;
     }
 
+    // Lister Word-filerne i SharePoint-mappen (bruges af synkroniseringen)
+    internal async Task<List<SharePointFile>> ListFilesAsync()
+    {
+        string siteId = await GetSiteIdAsync();
+        string folder = Uri.EscapeDataString(AppSettings.SharePointFolder).Replace("%2F", "/");
+
+        using JsonDocument json = await GetJsonAsync(
+            $"sites/{siteId}/drive/root:/{folder}:/children?$select=name,lastModifiedDateTime,file&$top=999");
+
+        var files = new List<SharePointFile>();
+        foreach (JsonElement item in json.RootElement.GetProperty("value").EnumerateArray())
+        {
+            string name = item.GetProperty("name").GetString()!;
+            if (!item.TryGetProperty("file", out _) || !name.EndsWith(".docx", StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            files.Add(new SharePointFile(name, item.GetProperty("lastModifiedDateTime").GetDateTimeOffset()));
+        }
+
+        return files;
+    }
+
+    // Henter indholdet af en fil i SharePoint-mappen (bruges af synkroniseringen)
+    internal async Task<byte[]> DownloadFileAsync(string fileName)
+    {
+        string siteId = await GetSiteIdAsync();
+        string path = $"{AppSettings.SharePointFolder}/{fileName}";
+
+        using JsonDocument item = await GetJsonAsync(
+            $"sites/{siteId}/drive/root:/{Uri.EscapeDataString(path).Replace("%2F", "/")}");
+
+        string itemId = item.RootElement.GetProperty("id").GetString()!;
+        return item.RootElement.TryGetProperty("@microsoft.graph.downloadUrl", out JsonElement downloadUrl)
+            ? await DownloadWithRetryAsync(downloadUrl.GetString()!)
+            : await DownloadContentAsync(siteId, itemId);
+    }
+
     private static async Task<byte[]> DownloadWithRetryAsync(string url)
     {
         for (int attempt = 1; ; attempt++)
