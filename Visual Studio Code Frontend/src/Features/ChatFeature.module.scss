@@ -1,0 +1,295 @@
+// Farver følger SharePoint-sitets tema; default er Fluent-blå
+$primary: "[theme:themePrimary, default: #0078d4]";
+$primaryLight: "[theme:themeLighter, default: #deecf9]";
+
+.chat {
+  display: flex;
+  flex-direction: column;
+  height: 640px;
+  background: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 1.6px 3.6px rgba(0, 0, 0, 0.13), 0 0.3px 0.9px rgba(0, 0, 0, 0.11);
+  overflow: hidden;
+  color: #323130;
+}
+
+// Header
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 16px 20px;
+  border-bottom: 1px solid #edebe9;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brandIcon {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: $primary;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+}
+
+.title {
+  margin: 0;
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 600;
+}
+
+.subtitle {
+  font-size: 12px;
+  line-height: 16px;
+  color: #605e5c;
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+// Beskeder
+.messages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  background: #faf9f8;
+}
+
+.userRow {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.userBubble {
+  max-width: 70%;
+  padding: 10px 14px;
+  background: $primary;
+  color: #ffffff;
+  border-radius: 8px 8px 2px 8px;
+  font-size: 14px;
+  line-height: 20px;
+  white-space: pre-wrap;
+}
+
+.assistantRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.avatar {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: $primaryLight;
+  color: $primary;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+}
+
+.assistantCard {
+  max-width: 80%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 16px;
+  background: #ffffff;
+  border: 1px solid #edebe9;
+  border-radius: 2px 8px 8px 8px;
+}
+
+.answerText {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  white-space: pre-wrap;
+}
+
+// "Det ved jeg ikke"
+.notFoundCard {
+  max-width: 80%;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 16px;
+  background: #f3f2f1;
+  border-radius: 2px 8px 8px 8px;
+}
+
+.notFoundIcon {
+  margin-top: 2px;
+  color: #605e5c;
+}
+
+.hint {
+  font-size: 12px;
+  line-height: 16px;
+  color: #605e5c;
+}
+
+// Kilder
+.sourcesLabel {
+  font-size: 12px;
+  font-weight: 600;
+  color: #605e5c;
+}
+
+.sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.sourceChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  background: #faf9f8;
+  border: 1px solid #edebe9;
+  border-radius: 4px;
+  font-size: 12px;
+  line-height: 16px;
+  color: $primary;
+  text-decoration: none;
+
+  &:hover {
+    background: #f3f2f1;
+    text-decoration: underline;
+  }
+}
+
+.wordIcon {
+  color: #185abd;
+}
+
+// Feedback
+.feedback {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-top: 8px;
+  border-top: 1px solid #f3f2f1;
+}
+
+.feedbackLabel {
+  font-size: 12px;
+  color: #605e5c;
+  margin-right: 4px;
+}
+
+.duration {
+  margin-left: auto;
+  font-size: 12px;
+  color: #605e5c;
+}
+
+.loading {
+  padding-left: 42px;
+}
+
+// Velkomst (tom chat)
+.welcome {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 32px 16px;
+  text-align: center;
+}
+
+.welcomeIcon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: $primaryLight;
+  color: $primary;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+}
+
+.welcomeTitle {
+  margin: 0;
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 600;
+}
+
+.welcomeText {
+  margin: 8px 0 0;
+  max-width: 420px;
+  font-size: 14px;
+  line-height: 20px;
+  color: #605e5c;
+}
+
+.suggestions {
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+}
+
+.suggestion {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  background: #ffffff;
+  border: 1px solid #edebe9;
+  border-radius: 4px;
+  font: inherit;
+  font-size: 14px;
+  color: #323130;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background: #f3f2f1;
+  }
+
+  i {
+    color: $primary;
+  }
+}
+
+// Inputfelt
+.footer {
+  display: flex;
+  gap: 8px;
+  padding: 16px 20px;
+  border-top: 1px solid #edebe9;
+}
+
+.input {
+  flex: 1;
+}

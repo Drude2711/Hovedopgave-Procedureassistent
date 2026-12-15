@@ -6,4 +6,5 @@ export interface IChatMessage {
   text: string;
   sources?: ISource[];
   isError?: boolean;
+  durationSeconds?: number; // Hvor lang tid svaret tog
 }
