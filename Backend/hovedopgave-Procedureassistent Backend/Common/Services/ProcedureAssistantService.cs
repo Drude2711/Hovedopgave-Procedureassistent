@@ -1,3 +1,4 @@
+using System.Text;
 using Common.Authentication;
 using Common.Models;
 using Common.Providers;
@@ -71,18 +72,21 @@ internal class ProcedureAssistantService
         _logger.LogInformation("Sender spørgsmål til modellen med {Count} tidligere beskeder: {Question}",
             recentHistory.Count, question);
 
-        string reply = await _openAIProvider.GetAnswerAsync(systemPrompt, recentHistory, question);
+        var modelAnswer = await _openAIProvider.GetAnswerAsync(systemPrompt, recentHistory, question);
+        string reply = modelAnswer.Text;
 
-        _logger.LogInformation("Svar modtaget fra modellen.");
+        _logger.LogInformation("Svar modtaget fra modellen {Model} ({InputTokens} input-tokens, {OutputTokens} output-tokens).",
+            modelAnswer.Model, modelAnswer.InputTokens, modelAnswer.OutputTokens);
 
         (string answer, List<string> usedNames) = SplitSources(reply);
+        _logger.LogInformation("Kildelinje fra modellen: {Names}", usedNames.Count > 0 ? string.Join("; ", usedNames) : "(ingen)");
 
         bool notFound = answer.StartsWith("Det ved jeg ikke");
         List<Source> sources = notFound
             ? new List<Source>()
             : chunks
                 .GroupBy(c => c.Name, StringComparer.OrdinalIgnoreCase)
-                .Where(group => usedNames.Contains(group.Key, StringComparer.OrdinalIgnoreCase))
+                .Where(group => usedNames.Any(name => SameDocument(name, group.Key)))
                 .Select(group => new Source
                 {
                     Title = group.Key,
@@ -131,28 +135,52 @@ internal class ProcedureAssistantService
     private List<ProcedureDocument> RemoveManagerDocuments(List<ProcedureDocument> chunks)
     {
         foreach (string name in chunks.Select(c => c.Name).Distinct()
-                     .Where(name => ManagerOnlyDocuments.Any(d => name.Contains(d, StringComparison.OrdinalIgnoreCase))))
+                     .Where(name => ManagerOnlyDocuments.Any(d => name.Normalize(NormalizationForm.FormC).Contains(d, StringComparison.OrdinalIgnoreCase))))
         {
             _logger.LogInformation("Demo: medarbejderen har ikke adgang til {Name}", name);
         }
 
         return chunks
-            .Where(c => !ManagerOnlyDocuments.Any(d => c.Name.Contains(d, StringComparison.OrdinalIgnoreCase)))
+            .Where(c => !ManagerOnlyDocuments.Any(d => c.Name.Normalize(NormalizationForm.FormC).Contains(d, StringComparison.OrdinalIgnoreCase)))
             .ToList();
     }
 
     // Adskiller svar og kilder
+    // Sammenligner dokumentnavne uden .docx og uden forskel på store og små bogstaver
+    private static bool SameDocument(string nameFromModel, string fileName)
+    {
+        static string Normalize(string name)
+        {
+            // Samme form for æ, ø og å (Unicode NFC), så navnene kan sammenlignes
+            name = name.Trim().Normalize(NormalizationForm.FormC);
+            // Fjerner .docx, også når modellen skriver noget efter, fx "Ferie og fravær.docx (Version 2.0)"
+            return name.Replace(".docx", "", StringComparison.OrdinalIgnoreCase).Trim();
+        }
+        string model = Normalize(nameFromModel);
+        string file = Normalize(fileName);
+        return string.Equals(model, file, StringComparison.OrdinalIgnoreCase)
+            || model.StartsWith(file + " (", StringComparison.OrdinalIgnoreCase);
+    }
+
     private static (string Answer, List<string> Names) SplitSources(string reply)
     {
         List<string> lines = reply.Trim().Split('\n').ToList();
-        int index = lines.FindLastIndex(l => l.TrimStart().StartsWith(SourcesPrefix, StringComparison.OrdinalIgnoreCase));
+
+        // Tåler fed skrift (**Kilder:**) og ental (Kilde:), som nogle modeller skriver
+        static string Clean(string line) => line.Replace("*", "").Trim();
+        static bool IsSourceLine(string line) =>
+            Clean(line).StartsWith(SourcesPrefix, StringComparison.OrdinalIgnoreCase) ||
+            Clean(line).StartsWith("Kilde:", StringComparison.OrdinalIgnoreCase);
+
+        int index = lines.FindLastIndex(IsSourceLine);
 
         if (index < 0)
         {
             return (reply.Trim(), new List<string>());
         }
 
-        List<string> names = lines[index].Trim()[SourcesPrefix.Length..]
+        string sourceLine = Clean(lines[index]);
+        List<string> names = sourceLine[(sourceLine.IndexOf(':') + 1)..]
             .Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .ToList();
 

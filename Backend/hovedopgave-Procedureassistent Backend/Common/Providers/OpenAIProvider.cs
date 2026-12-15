@@ -26,8 +26,9 @@ internal class OpenAIProvider
     }
 
 
-    // Spørger GPT-5
-    internal async Task<string> GetAnswerAsync(string systemPrompt, IEnumerable<ChatTurn> history, string question)
+    // Spørger modellen (svar, modelnavn og tokens)
+    internal async Task<(string Text, string Model, int InputTokens, int OutputTokens)> GetAnswerAsync(
+        string systemPrompt, IEnumerable<ChatTurn> history, string question)
     {
         var messages = new List<ChatMessage> { new SystemChatMessage(systemPrompt) };
 
@@ -46,6 +47,7 @@ internal class OpenAIProvider
         messages.Add(new UserChatMessage(question));
 
         ChatCompletion completion = await GetChatClient().CompleteChatAsync(messages);
-        return completion.Content[0].Text;
+        return (completion.Content[0].Text, completion.Model,
+                completion.Usage.InputTokenCount, completion.Usage.OutputTokenCount);
     }
 }
