@@ -27,6 +27,7 @@ internal class ProcedureAssistantService
         _graphProvider = new GraphProvider();
     }
 
+    // Besvarer et spørgsmål
     internal async Task<AskResponse> AskAsync(string question, List<ChatTurn>? history, string? userToken, string? viewAs)
     {
         List<ChatTurn> recentHistory = (history ?? new List<ChatTurn>())
@@ -104,6 +105,7 @@ internal class ProcedureAssistantService
         return new AskResponse { Answer = answer, Sources = sources };
     }
 
+    // Fjerner dokumenter uden adgang
     private async Task<List<ProcedureDocument>> RemoveDocumentsWithoutAccessAsync(List<ProcedureDocument> chunks, string? userToken)
     {
         if (userToken is null)
@@ -125,7 +127,7 @@ internal class ProcedureAssistantService
         return chunks.Where(c => allowed.Contains(c.Name)).ToList();
     }
 
-    // Fjerner lederdokumenter fra søgeresultatet, når man ser assistenten som medarbejder
+    // Demo: fjerner lederdokumenter
     private List<ProcedureDocument> RemoveManagerDocuments(List<ProcedureDocument> chunks)
     {
         foreach (string name in chunks.Select(c => c.Name).Distinct()
@@ -139,6 +141,7 @@ internal class ProcedureAssistantService
             .ToList();
     }
 
+    // Adskiller svar og kilder
     private static (string Answer, List<string> Names) SplitSources(string reply)
     {
         List<string> lines = reply.Trim().Split('\n').ToList();

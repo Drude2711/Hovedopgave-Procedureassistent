@@ -18,6 +18,7 @@ internal class SyncService
         _storageProvider = new StorageProvider();
     }
 
+    // SharePoint til Storage
     internal async Task SyncAsync()
     {
         List<SharePointFile> sharePointFiles = await _graphProvider.ListFilesAsync();

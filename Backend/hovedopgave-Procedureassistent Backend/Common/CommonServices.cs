@@ -19,12 +19,13 @@ public class CommonServices
         _procedureAssistantService = new ProcedureAssistantService(_logger);
     }
 
+    // Besvarer et spørgsmål
     public async Task<AskResponse> AskAsync(string question, List<ChatTurn>? history = null, string? userToken = null, string? viewAs = null)
     {
         return await _procedureAssistantService.AskAsync(question, history, userToken, viewAs);
     }
 
-    // Kopierer nye og ændrede procedurer fra SharePoint til Storage (bruges af SyncFunction og TestConsole)
+    // Starter synkronisering
     public async Task SyncAsync()
     {
         await new SyncService(_logger).SyncAsync();

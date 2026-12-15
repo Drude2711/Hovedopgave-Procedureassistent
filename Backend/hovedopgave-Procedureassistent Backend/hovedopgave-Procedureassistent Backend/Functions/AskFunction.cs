@@ -18,6 +18,7 @@ public class AskFunction {
         _logger = logger;
     }
 
+    // HTTP: stil spørgsmål
     [Function("ask")]
     public async Task<IActionResult> Run(
         [HttpTrigger(AuthorizationLevel.Function, "post", Route = "ask")] HttpRequest req)

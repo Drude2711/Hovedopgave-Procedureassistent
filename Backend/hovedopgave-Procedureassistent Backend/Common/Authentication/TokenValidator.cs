@@ -11,6 +11,7 @@ namespace Common.Authentication;
 public static class TokenValidator {
     private static ConfigurationManager<OpenIdConnectConfiguration>? _configManager;
 
+    // Validerer brugerens token
     public static async Task<ClaimsIdentity?> ValidateAsync(string? authorizationHeader)
     {
         if (string.IsNullOrEmpty(authorizationHeader) || !authorizationHeader.StartsWith("Bearer "))

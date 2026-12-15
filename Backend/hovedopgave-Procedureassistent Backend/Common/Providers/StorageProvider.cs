@@ -15,6 +15,7 @@ internal class StorageProvider
     private const string ModifiedKey = "sharepointmodified";
     private const string DeletedKey = "isdeleted";
 
+    // Henter blob-container
     private static async Task<BlobContainerClient> GetContainerAsync()
     {
         if (_container is not null)
@@ -27,6 +28,7 @@ internal class StorageProvider
         return _container;
     }
 
+    // Henter alle dokumenter
     internal async Task<List<ProcedureDocument>> GetDocumentsAsync()
     {
         BlobContainerClient container = await GetContainerAsync();
@@ -54,7 +56,7 @@ internal class StorageProvider
         return documents;
     }
 
-    // Lister filerne i containeren med deres metadata (bruges af synkroniseringen)
+    // Lister filer med metadata
     internal async Task<List<StoredFile>> ListFilesAsync()
     {
         BlobContainerClient container = await GetContainerAsync();
@@ -76,7 +78,7 @@ internal class StorageProvider
         return files;
     }
 
-    // Uploader en fil og overskriver den gamle version
+    // Uploader og overskriver
     internal async Task UploadAsync(string name, byte[] content, DateTimeOffset sharePointModified)
     {
         BlobContainerClient container = await GetContainerAsync();
@@ -92,7 +94,7 @@ internal class StorageProvider
         await container.GetBlobClient(name).UploadAsync(new BinaryData(content), options);
     }
 
-    // Markerer en fil som slettet, så indexeren fjerner den fra søgeindekset
+    // Markerer som slettet
     internal async Task MarkDeletedAsync(string name)
     {
         BlobClient blob = (await GetContainerAsync()).GetBlobClient(name);

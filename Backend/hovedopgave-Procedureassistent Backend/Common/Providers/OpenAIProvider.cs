@@ -12,6 +12,7 @@ internal class OpenAIProvider
     // Oprettes en gang og genbruges på tværs af kald
     private static ChatClient? _chatClient;
 
+    // Opretter GPT-5-klient
     private static ChatClient GetChatClient()
     {
         if (_chatClient is not null)
@@ -25,6 +26,7 @@ internal class OpenAIProvider
     }
 
 
+    // Spørger GPT-5
     internal async Task<string> GetAnswerAsync(string systemPrompt, IEnumerable<ChatTurn> history, string question)
     {
         var messages = new List<ChatMessage> { new SystemChatMessage(systemPrompt) };

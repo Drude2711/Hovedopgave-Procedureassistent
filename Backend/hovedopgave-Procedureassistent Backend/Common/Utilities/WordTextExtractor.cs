@@ -5,6 +5,7 @@ namespace Common.Utilities;
 
 public static class WordTextExtractor
 {
+    // Tekst fra Word-fil
     public static string Extract(Stream docx)
     {
         using WordprocessingDocument document = WordprocessingDocument.Open(docx, false);

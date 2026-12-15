@@ -13,6 +13,7 @@ internal class SearchProvider
 
     private static SearchClient? _client;
 
+    // Opretter søgeklient
     private static async Task<SearchClient> GetClientAsync()
     {
         if (_client is not null)
@@ -27,6 +28,7 @@ internal class SearchProvider
         return _client;
     }
 
+    // Hybrid søgning
     internal async Task<List<ProcedureDocument>> SearchAsync(string query)
     {
         SearchClient client = await GetClientAsync();

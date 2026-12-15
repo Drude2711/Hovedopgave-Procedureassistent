@@ -15,6 +15,7 @@ internal class GraphProvider
     private static string? _siteId;
     private static readonly ConcurrentDictionary<string, string?> _webUrls = new(StringComparer.OrdinalIgnoreCase);
 
+    // Henter ét dokument
     internal async Task<ProcedureDocument> GetDocumentAsync(string fileName)
     {
         string siteId = await GetSiteIdAsync();
@@ -38,6 +39,7 @@ internal class GraphProvider
         };
     }
 
+    // Bygger link til læsevisning
     internal async Task<string?> GetWebUrlAsync(string fileName)
     {
         if (_webUrls.TryGetValue(fileName, out string? cached))
@@ -57,6 +59,7 @@ internal class GraphProvider
         return webUrl;
     }
 
+    // Tjekker brugerens adgang
     internal async Task<bool> UserHasAccessAsync(string fileName, string userGraphToken)
     {
         string siteId = await GetSiteIdAsync();
@@ -70,7 +73,7 @@ internal class GraphProvider
         return response.IsSuccessStatusCode;
     }
 
-    // Lister Word-filerne i SharePoint-mappen (bruges af synkroniseringen)
+    // Lister SharePoint-filer
     internal async Task<List<SharePointFile>> ListFilesAsync()
     {
         string siteId = await GetSiteIdAsync();
@@ -94,7 +97,7 @@ internal class GraphProvider
         return files;
     }
 
-    // Henter indholdet af en fil i SharePoint-mappen (bruges af synkroniseringen)
+    // Henter filens indhold
     internal async Task<byte[]> DownloadFileAsync(string fileName)
     {
         string siteId = await GetSiteIdAsync();
@@ -109,6 +112,7 @@ internal class GraphProvider
             : await DownloadContentAsync(siteId, itemId);
     }
 
+    // Download med genforsøg
     private static async Task<byte[]> DownloadWithRetryAsync(string url)
     {
         for (int attempt = 1; ; attempt++)
@@ -124,6 +128,7 @@ internal class GraphProvider
         }
     }
 
+    // Download via Graph
     private static async Task<byte[]> DownloadContentAsync(string siteId, string itemId)
     {
         using HttpRequestMessage request = await CreateRequestAsync($"sites/{siteId}/drive/items/{itemId}/content");
@@ -132,6 +137,7 @@ internal class GraphProvider
         return await response.Content.ReadAsByteArrayAsync();
     }
 
+    // Henter site-ID
     private async Task<string> GetSiteIdAsync()
     {
         if (_siteId is not null)
@@ -144,6 +150,7 @@ internal class GraphProvider
         return _siteId;
     }
 
+    // GET-kald til Graph
     private async Task<JsonDocument> GetJsonAsync(string path)
     {
         using HttpRequestMessage request = await CreateRequestAsync(path);
@@ -152,6 +159,7 @@ internal class GraphProvider
         return JsonDocument.Parse(await response.Content.ReadAsStringAsync());
     }
 
+    // Request med app-token
     private static async Task<HttpRequestMessage> CreateRequestAsync(string path)
     {
         TokenCredential credential = await Authenticator.GetGraphCredentialAsync();

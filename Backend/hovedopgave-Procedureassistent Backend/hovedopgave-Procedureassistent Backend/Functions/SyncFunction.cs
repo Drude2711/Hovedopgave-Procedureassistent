@@ -14,7 +14,7 @@ public class SyncFunction
         _logger = logger;
     }
 
-    // "0 0 1 * * *" = kl. 01:00 
+    // Kører kl. 01:00 UTC
     [Function("sync")]
     public async Task Run([TimerTrigger("0 0 1 * * *")] TimerInfo timer)
     {

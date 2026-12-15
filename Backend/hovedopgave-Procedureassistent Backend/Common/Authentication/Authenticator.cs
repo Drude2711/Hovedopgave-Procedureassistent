@@ -11,6 +11,7 @@ internal static class Authenticator
     private static TokenCredential? _graphCredential;
     private static SecretClient? _secretClient;
 
+    // Henter Azure-login
     internal static TokenCredential GetCredential()
     {
         if (_credential is not null)
@@ -25,6 +26,7 @@ internal static class Authenticator
         return _credential;
     }
 
+    // App-login til Graph
     internal static async Task<TokenCredential> GetGraphCredentialAsync()
     {
         if (_graphCredential is not null)
@@ -37,6 +39,7 @@ internal static class Authenticator
         return _graphCredential;
     }
 
+    // Graph-token for brugeren
     internal static async Task<string> GetUserGraphTokenAsync(string userToken)
     {
         string clientSecret = await GetSecretAsync(AppSettings.ApiClientSecretName);
@@ -46,6 +49,7 @@ internal static class Authenticator
         return token.Token;
     }
 
+    // Henter Key Vault-hemmelighed
     internal static async Task<string> GetSecretAsync(string secretName)
     {
         _secretClient ??= new SecretClient(new Uri(AppSettings.KeyVaultUri), GetCredential());
