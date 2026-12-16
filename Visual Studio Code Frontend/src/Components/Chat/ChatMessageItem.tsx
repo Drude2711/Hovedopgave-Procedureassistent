@@ -81,8 +81,9 @@ export const ChatMessageItem: React.FunctionComponent<IChatMessageItemProps> = (
                     key={source.title}
                     className={styles.sourceChip}
                     href={source.url}
-                    target="_blank"
+                    target="procedure-dokument"
                     rel="noreferrer"
+                    data-interception="off"
                   >
                     <Icon iconName="WordDocument" className={styles.wordIcon} aria-hidden="true" />
                     {source.title}
